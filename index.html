@@ -6,39 +6,52 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f5f7fa">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
-<title>ノリ打ち精算帳</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<meta name="theme-color" content="#f2f2f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ノリ打ち計算">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>ノリ打ち計算機</title>
+<link rel="apple-touch-icon" sizes="180x180" href="./nori-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./nori-icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./style.css?v=4">
+<script defer src="./app.js?v=4"></script>
 </head>
 <body>
 <main class="shell">
-<header class="header"><div><p class="eyebrow">ノリ打ち</p><h1>精算帳</h1></div><button id="reset" class="secondary">リセット</button></header>
+<header class="header"><span class="header-spacer" aria-hidden="true"></span><h1>ノリ打ち計算機</h1><button id="reset" class="reset" aria-label="リセット">↻</button></header>
 <section class="summary" aria-label="合計収支">
-  <div class="summary-main"><span>全店舗の総収支</span><strong id="total">0円</strong></div>
-  <div class="summary-share"><span>1人あたり（概算）</span><strong id="share">0円</strong></div>
-  <div class="summary-bottom"><div><span>総投資</span><b id="invest">0円</b></div><div><span>総回収</span><b id="returned">0円</b></div></div>
+  <div class="mode-heading">全店舗・円換算</div>
+  <div class="summary-main"><span>総収支</span><strong id="total">¥0</strong></div>
+  <div class="summary-share"><span>1人あたり（概算）</span><strong id="share">¥0</strong></div>
 </section>
-<section class="section" aria-label="店舗と台">
-  <div class="section-heading"><h2>店舗・台</h2><button id="addStore" class="secondary">＋ 店舗</button></div>
-  <div id="storeTabs" class="tabs" aria-label="店舗切り替え"></div>
-  <div id="storeEditor"></div>
+<section class="store-section" aria-label="店舗と台">
+  <div class="store-tabs-row"><div id="storeTabs" class="tabs" aria-label="店舗切り替え"></div><button id="addStore" class="secondary">＋ 店舗</button></div>
+  <div class="section store-editor" id="storeEditor"></div>
 </section>
-<section class="section member-section" aria-label="メンバー別入力">
-  <div class="section-heading"><h2>メンバー別入力 <span id="count"></span></h2><button id="addMember" class="secondary">＋ 人数</button></div>
+<section class="member-section" aria-label="メンバー別入力">
   <div id="people"></div>
-  <div class="store-total"><span>この店舗の合計収支</span><strong id="storeTotal">0円</strong></div>
+  <div class="people-actions"><button id="removeMember" class="secondary">− 人数を減らす</button><button id="addMember" class="secondary">＋ 人数を増やす</button></div>
+  <div class="store-total"><span>店舗合計 <span id="count"></span></span><strong id="storeTotal">¥0</strong></div>
+</section>
+<section class="section totals-section" aria-label="総投資・総回収">
+  <h2>内訳（全店舗・全台）</h2>
+  <div class="summary-bottom"><div><span>総投資</span><b id="invest">¥0</b></div><div><span>総回収</span><b id="returned">¥0</b></div></div>
 </section>
 <section class="section settlement" aria-label="最終精算">
-  <div class="section-heading"><h2>最終精算</h2><button id="copy" class="secondary">コピー</button></div>
+  <h2>精算</h2>
   <div id="transfers"></div>
   <details id="breakdown"><summary>メンバー別の全店舗合計</summary><div id="memberTotals"></div></details>
   <p class="hint" id="roundNote"></p>
 </section>
-<details class="section settings"><summary>換算・データ管理</summary>
-  <label for="precision">メダル換算の端数処理</label>
-  <select id="precision"><option value="3">小数第4位を四捨五入（1円単位）</option><option value="2">小数第3位を四捨五入（10円単位）</option></select>
+<section class="section rounding">
+  <h2>メダル換算の端数処理</h2>
+  <label class="radio-option"><input type="radio" name="precision" id="precision2" value="2">小数第3位を四捨五入（10円単位）</label>
+  <label class="radio-option"><input type="radio" name="precision" id="precision3" value="3">小数第4位を四捨五入（1円単位）</label>
+</section>
+<button id="copy" class="primary">精算結果をコピー</button>
+<details class="section settings"><summary>データ管理</summary>
   <p class="hint">投資は貸出率、回収は交換率で換算します。貯メダルを1プッシュ1,000円として扱う場合は現金欄に入力してください。台間のメダルは二重計上しないようにしてください。</p>
   <div class="actions"><button id="backup" class="secondary">バックアップ保存</button><button id="restore" class="secondary">復元</button><input type="file" id="file" accept=".json,application/json" hidden></div>
   <p class="hint">入力はこの端末にのみ保存されます。端末変更やブラウザのデータ削除に備えてバックアップしてください。</p>
